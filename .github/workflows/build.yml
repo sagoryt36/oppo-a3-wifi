@@ -22,8 +22,13 @@ jobs:
           sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 197/' Makefile
           make ARCH=arm64 LLVM=1 gki_defconfig
           ./scripts/config --file .config \
+            -e NETDEVICES \
+            -e WLAN \
+            -e WLAN_VENDOR_ATH \
             -m CFG80211 \
             -m MAC80211 \
+            -d MAC80211_LEDS \
+            -d ATH9K_HTC_DEBUGFS \
             -m ATH_COMMON \
             -m ATH9K_HW \
             -m ATH9K_COMMON \
@@ -44,10 +49,11 @@ jobs:
         run: |
           mkdir -p output
           find kernel -name "*.ko" -exec cp {} output/ \;
+          llvm-strip --strip-debug output/*.ko
           ls -lh output/
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: oppo-a3-ath9k-modules
+          name: oppo-a3-ath9k-modules-v2
           path: output/*.ko
