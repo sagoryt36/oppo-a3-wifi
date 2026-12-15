@@ -1,31 +1,33 @@
 
-name: Build ath9k_htc for OPPO A3
+name: Build ath9k_htc Exact OPPO Config
 on: [workflow_dispatch]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
       - name: Install Build Tools
         run: |
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libelf-dev python3 clang lld llvm
 
-      - name: Clone Android13 5.15 GKI Kernel
-        run: |
-          git clone --depth=1 -b android13-5.15 https://android.googlesource.com/kernel/common kernel
+      - name: Clone Android13 5.15 Kernel
+        run: |git clone --depth=1 -b android13-5.15 https://android.googlesource.com/kernel/common kernel
 
+          
 
-      - name: Match Exact Kernel Version & Configure
+      - name: Apply Exact Phone Config & Add ath9k_htc
         run: |
+          cp oppo_config.txt kernel/.config
           cd kernel
           sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 197/' Makefile
-          make ARCH=arm64 LLVM=1 gki_defconfig
           ./scripts/config --file .config \
             -e NETDEVICES \
             -e WLAN \
             -e WLAN_VENDOR_ATH \
-            -m CFG80211 \
             -m MAC80211 \
             -d MAC80211_LEDS \
             -d ATH9K_HTC_DEBUGFS \
@@ -37,15 +39,14 @@ jobs:
             --disable LOCALVERSION_AUTO
           make ARCH=arm64 LLVM=1 olddefconfig
 
-      - name: Compile Kernel Modules
+      - name: Compile Only Atheros Modules
         run: |
           cd kernel
           make ARCH=arm64 LLVM=1 prepare modules_prepare
-          make ARCH=arm64 LLVM=1 -j$(nproc) M=net/wireless
           make ARCH=arm64 LLVM=1 -j$(nproc) M=net/mac80211
           make ARCH=arm64 LLVM=1 -j$(nproc) M=drivers/net/wireless/ath
 
-      - name: Collect .ko Files
+      - name: Collect & Strip .ko Files
         run: |
           mkdir -p output
           find kernel -name "*.ko" -exec cp {} output/ \;
@@ -55,5 +56,5 @@ jobs:
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: oppo-a3-ath9k-modules-v2
+          name: oppo-a3-exact-modules
           path: output/*.ko
