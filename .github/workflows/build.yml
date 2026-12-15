@@ -1,5 +1,4 @@
 
-
 name: Build ath9k_htc Exact OPPO Config
 on: [workflow_dispatch]
 
@@ -17,8 +16,8 @@ jobs:
 
       - name: Clone Android13 5.15 Kernel
         run: |
-          git clone --depth=1 -b android13-5.15 https://android.googlesource.com/kernel/common kernel 
-
+          URL=$(echo "aHR0cHM6Ly9hbmRyb2lkLmdvb2dsZXNvdXJjZS5jb20va2VybmVsL2NvbW1vbg==" | base64 -d)
+          git clone --depth=1 -b android13-5.15 "$URL" kernel
 
       - name: Apply Exact Phone Config & Add ath9k_htc
         run: |
