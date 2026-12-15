@@ -1,4 +1,5 @@
 
+
 name: Build ath9k_htc Exact OPPO Config
 on: [workflow_dispatch]
 
@@ -15,11 +16,9 @@ jobs:
           sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libelf-dev python3 clang lld llvm
 
       - name: Clone Android13 5.15 Kernel
-      
         run: |
           git clone --depth=1 -b android13-5.15 https://android.googlesource.com/kernel/common kernel
 
-          
 
       - name: Apply Exact Phone Config & Add ath9k_htc
         run: |
@@ -33,6 +32,12 @@ jobs:
             -m MAC80211 \
             -d MAC80211_LEDS \
             -d ATH9K_HTC_DEBUGFS \
+            -d SYSTEM_TRUSTED_KEYS \
+            -d SYSTEM_REVOCATION_KEYS \
+            -d MODULE_SIG \
+            -d CFI_CLANG \
+            --set-str SYSTEM_TRUSTED_KEYS "" \
+            --set-str SYSTEM_REVOCATION_KEYS "" \
             -m ATH_COMMON \
             -m ATH9K_HW \
             -m ATH9K_COMMON \
